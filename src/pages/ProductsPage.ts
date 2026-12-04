@@ -1,9 +1,11 @@
-import { Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class ProductsPage extends BasePage {
   readonly title: Locator;
   readonly inventoryItems: Locator;
+  readonly inventoryItemPrices: Locator;
+  readonly inventoryItemNames: Locator;
   readonly sortDropdown: Locator;
   readonly shoppingCartBadge: Locator;
   readonly shoppingCartLink: Locator;
@@ -12,13 +14,22 @@ export class ProductsPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.title = page.locator('[data-test="title"]');
-    this.inventoryItems = page.locator('[data-test="inventory-item"]');
-    this.sortDropdown = page.locator('[data-test="product-sort-container"]');
-    this.shoppingCartBadge = page.locator('[data-test="shopping-cart-badge"]');
-    this.shoppingCartLink = page.locator('[data-test="shopping-cart-link"]');
-    this.menuButton = page.locator('#react-burger-menu-btn');
-    this.logoutLink = page.locator('#logout_sidebar_link');
+    this.title = page.getByTestId('title');
+    this.inventoryItems = page.getByTestId('inventory-item');
+    this.inventoryItemPrices = page.getByTestId('inventory-item-price');
+    this.inventoryItemNames = page.getByTestId('inventory-item-name');
+    this.sortDropdown = page.getByTestId('product-sort-container');
+    this.shoppingCartBadge = page.getByTestId('shopping-cart-badge');
+    this.shoppingCartLink = page.getByTestId('shopping-cart-link');
+    this.menuButton = page.getByRole('button', { name: 'Open Menu' });
+    this.logoutLink = page.getByTestId('logout-sidebar-link');
+  }
+
+  /**
+   * Navigate directly to the inventory page (for authenticated sessions)
+   */
+  async open(): Promise<void> {
+    await this.goto('/inventory.html');
   }
 
   async isLoaded(): Promise<boolean> {
@@ -34,19 +45,45 @@ export class ProductsPage extends BasePage {
   }
 
   /**
+   * Locate a single product card by product name
+   */
+  getProductCard(productName: string): Locator {
+    return this.inventoryItems.filter({ hasText: productName });
+  }
+
+  /**
+   * Locate the Add/Remove action button for a specific product
+   */
+  getProductActionButton(productName: string): Locator {
+    return this.getProductCard(productName).locator('button');
+  }
+
+  /**
    * Add a specific product to the cart by its name
    */
   async addProductToCart(productName: string): Promise<void> {
-    const productCard = this.inventoryItems.filter({ hasText: productName });
-    await productCard.locator('button:has-text("Add to cart")').click();
+    await this.getProductCard(productName)
+      .getByRole('button', { name: 'Add to cart' })
+      .click();
   }
 
   /**
    * Remove a specific product from the cart by its name
    */
   async removeProductFromCart(productName: string): Promise<void> {
-    const productCard = this.inventoryItems.filter({ hasText: productName });
-    await productCard.locator('button:has-text("Remove")').click();
+    await this.getProductCard(productName)
+      .getByRole('button', { name: 'Remove' })
+      .click();
+  }
+
+  /**
+   * Get numeric price for a specific product
+   */
+  async getProductPrice(productName: string): Promise<number> {
+    const priceText = await this.getProductCard(productName)
+      .getByTestId('inventory-item-price')
+      .textContent();
+    return priceText ? parseFloat(priceText.replace('$', '')) : 0;
   }
 
   /**
@@ -79,7 +116,7 @@ export class ProductsPage extends BasePage {
    * Get all product prices as numeric array
    */
   async getAllPrices(): Promise<number[]> {
-    const priceElements = await this.page.locator('[data-test="inventory-item-price"]').allTextContents();
+    const priceElements = await this.inventoryItemPrices.allTextContents();
     return priceElements.map((p) => parseFloat(p.replace('$', '')));
   }
 
@@ -87,7 +124,7 @@ export class ProductsPage extends BasePage {
    * Get all product names in their current display order
    */
   async getAllProductNames(): Promise<string[]> {
-    return await this.page.locator('[data-test="inventory-item-name"]').allTextContents();
+    return await this.inventoryItemNames.allTextContents();
   }
 
   /**
@@ -95,6 +132,7 @@ export class ProductsPage extends BasePage {
    */
   async logout(): Promise<void> {
     await this.menuButton.click();
+    await expect(this.logoutLink).toBeInViewport();
     await this.logoutLink.click();
   }
 }

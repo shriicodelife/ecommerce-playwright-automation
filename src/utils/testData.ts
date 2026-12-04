@@ -1,15 +1,17 @@
+import { ENV } from './env';
+
 export const TEST_USERS = {
   STANDARD: {
-    username: 'standard_user',
-    password: 'secret_sauce',
+    username: ENV.username,
+    password: ENV.password,
   },
   LOCKED_OUT: {
     username: 'locked_out_user',
-    password: 'secret_sauce',
+    password: ENV.password,
   },
   PROBLEM: {
     username: 'problem_user',
-    password: 'secret_sauce',
+    password: ENV.password,
   },
   INVALID: {
     username: 'invalid_user',
@@ -22,6 +24,9 @@ export const ERROR_MESSAGES = {
   INVALID_CREDENTIALS: 'Epic sadface: Username and password do not match any user in this service',
   USERNAME_REQUIRED: 'Epic sadface: Username is required',
   PASSWORD_REQUIRED: 'Epic sadface: Password is required',
+  FIRST_NAME_REQUIRED: 'Error: First Name is required',
+  LAST_NAME_REQUIRED: 'Error: Last Name is required',
+  POSTAL_CODE_REQUIRED: 'Error: Postal Code is required',
 };
 
 export const PRODUCTS = {
@@ -31,4 +36,12 @@ export const PRODUCTS = {
   FLEECE_JACKET: 'Sauce Labs Fleece Jacket',
   ONESIE: 'Sauce Labs Onesie',
   RED_TSHIRT: 'Test.allTheThings() T-Shirt (Red)',
+};
+
+export const CHECKOUT_INFO = {
+  VALID: {
+    firstName: 'Shri',
+    lastName: 'QA',
+    postalCode: '560001',
+  },
 };

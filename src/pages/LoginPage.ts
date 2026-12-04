@@ -9,10 +9,10 @@ export class LoginPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.usernameInput = page.locator('[data-test="username"]');
-    this.passwordInput = page.locator('[data-test="password"]');
-    this.loginButton = page.locator('[data-test="login-button"]');
-    this.errorMessage = page.locator('[data-test="error"]');
+    this.usernameInput = page.getByTestId('username');
+    this.passwordInput = page.getByTestId('password');
+    this.loginButton = page.getByTestId('login-button');
+    this.errorMessage = page.getByTestId('error');
   }
 
   /**
@@ -23,13 +23,13 @@ export class LoginPage extends BasePage {
   }
 
   /**
-   * Perform login action
+   * Perform login action with optional username and password
    */
   async login(username?: string, password?: string): Promise<void> {
-    if (username !== undefined && username !== '') {
+    if (username) {
       await this.usernameInput.fill(username);
     }
-    if (password !== undefined && password !== '') {
+    if (password) {
       await this.passwordInput.fill(password);
     }
     await this.loginButton.click();

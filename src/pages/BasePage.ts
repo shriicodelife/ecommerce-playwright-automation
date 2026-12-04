@@ -8,7 +8,7 @@ export class BasePage {
   }
 
   /**
-   * Navigate to a relative path on the baseUrl
+   * Navigate to a relative path on the configured baseURL
    */
   async goto(path: string = ''): Promise<void> {
     await this.page.goto(path);
@@ -29,7 +29,7 @@ export class BasePage {
   }
 
   /**
-   * Wait for network idle state
+   * Wait for the DOM content to finish loading
    */
   async waitForLoad(): Promise<void> {
     await this.page.waitForLoadState('domcontentloaded');
