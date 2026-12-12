@@ -1,4 +1,6 @@
 import { Locator, Page } from '@playwright/test';
+import { HeaderComponent } from '@components/HeaderComponent';
+import { parseAmount } from '@utils/formatters';
 import { BasePage } from './BasePage';
 
 export interface CustomerDetails {
@@ -8,6 +10,7 @@ export interface CustomerDetails {
 }
 
 export class CheckoutPage extends BasePage {
+  readonly header: HeaderComponent;
   readonly title: Locator;
   readonly firstNameInput: Locator;
   readonly lastNameInput: Locator;
@@ -25,6 +28,7 @@ export class CheckoutPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
+    this.header = new HeaderComponent(page);
     this.title = page.getByTestId('title');
     this.firstNameInput = page.getByTestId('firstName');
     this.lastNameInput = page.getByTestId('lastName');
@@ -57,11 +61,6 @@ export class CheckoutPage extends BasePage {
     await this.continueButton.click();
   }
 
-  private parseAmount(rawText: string | null): number {
-    const match = rawText?.match(/[\d.]+/);
-    return match ? parseFloat(match[0]) : 0;
-  }
-
   /**
    * Extract numeric item subtotal, tax, and total from the overview step
    */
@@ -73,9 +72,9 @@ export class CheckoutPage extends BasePage {
     ]);
 
     return {
-      subtotal: this.parseAmount(subtotalText),
-      tax: this.parseAmount(taxText),
-      total: this.parseAmount(totalText),
+      subtotal: parseAmount(subtotalText),
+      tax: parseAmount(taxText),
+      total: parseAmount(totalText),
     };
   }
 

@@ -1,7 +1,9 @@
 import { Locator, Page } from '@playwright/test';
+import { HeaderComponent } from '@components/HeaderComponent';
 import { BasePage } from './BasePage';
 
 export class CartPage extends BasePage {
+  readonly header: HeaderComponent;
   readonly title: Locator;
   readonly cartItems: Locator;
   readonly cartItemNames: Locator;
@@ -10,6 +12,7 @@ export class CartPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
+    this.header = new HeaderComponent(page);
     this.title = page.getByTestId('title');
     this.cartItems = page.getByTestId('inventory-item');
     this.cartItemNames = page.getByTestId('inventory-item-name');

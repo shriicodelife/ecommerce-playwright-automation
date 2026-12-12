@@ -1,7 +1,10 @@
-import { expect, Locator, Page } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
+import { HeaderComponent } from '@components/HeaderComponent';
+import { parseAmount } from '@utils/formatters';
 import { BasePage } from './BasePage';
 
 export class ProductsPage extends BasePage {
+  readonly header: HeaderComponent;
   readonly title: Locator;
   readonly inventoryItems: Locator;
   readonly inventoryItemPrices: Locator;
@@ -14,15 +17,16 @@ export class ProductsPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
+    this.header = new HeaderComponent(page);
     this.title = page.getByTestId('title');
     this.inventoryItems = page.getByTestId('inventory-item');
     this.inventoryItemPrices = page.getByTestId('inventory-item-price');
     this.inventoryItemNames = page.getByTestId('inventory-item-name');
     this.sortDropdown = page.getByTestId('product-sort-container');
-    this.shoppingCartBadge = page.getByTestId('shopping-cart-badge');
-    this.shoppingCartLink = page.getByTestId('shopping-cart-link');
-    this.menuButton = page.getByRole('button', { name: 'Open Menu' });
-    this.logoutLink = page.getByTestId('logout-sidebar-link');
+    this.shoppingCartBadge = this.header.shoppingCartBadge;
+    this.shoppingCartLink = this.header.shoppingCartLink;
+    this.menuButton = this.header.menuButton;
+    this.logoutLink = this.header.logoutLink;
   }
 
   /**
@@ -83,25 +87,21 @@ export class ProductsPage extends BasePage {
     const priceText = await this.getProductCard(productName)
       .getByTestId('inventory-item-price')
       .textContent();
-    return priceText ? parseFloat(priceText.replace('$', '')) : 0;
+    return parseAmount(priceText);
   }
 
   /**
    * Get the current count from the cart badge icon
    */
   async getCartCount(): Promise<number> {
-    if (await this.shoppingCartBadge.isVisible()) {
-      const text = await this.shoppingCartBadge.textContent();
-      return text ? parseInt(text, 10) : 0;
-    }
-    return 0;
+    return this.header.getCartCount();
   }
 
   /**
    * Click the cart icon to navigate to cart
    */
   async openCart(): Promise<void> {
-    await this.shoppingCartLink.click();
+    await this.header.openCart();
   }
 
   /**
@@ -117,7 +117,7 @@ export class ProductsPage extends BasePage {
    */
   async getAllPrices(): Promise<number[]> {
     const priceElements = await this.inventoryItemPrices.allTextContents();
-    return priceElements.map((p) => parseFloat(p.replace('$', '')));
+    return priceElements.map((p) => parseAmount(p));
   }
 
   /**
@@ -131,8 +131,6 @@ export class ProductsPage extends BasePage {
    * Logout from the application
    */
   async logout(): Promise<void> {
-    await this.menuButton.click();
-    await expect(this.logoutLink).toBeInViewport();
-    await this.logoutLink.click();
+    await this.header.logout();
   }
 }

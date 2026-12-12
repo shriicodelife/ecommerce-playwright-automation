@@ -4,7 +4,7 @@ import { test as setup, expect } from '@playwright/test';
 import { LoginPage } from '@pages/LoginPage';
 import { ProductsPage } from '@pages/ProductsPage';
 import { ENV } from '@utils/env';
-import { AUTH_FILE } from '../playwright.config';
+import { AUTH_FILE } from '../../playwright.config';
 
 setup('authenticate as standard user', async ({ page }) => {
   const loginPage = new LoginPage(page);

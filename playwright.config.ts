@@ -3,6 +3,7 @@ import path from 'node:path';
 import { ENV } from './src/utils/env';
 
 export const AUTH_FILE = path.resolve(__dirname, 'playwright/.auth/user.json');
+const API_TEST_PATTERN = /.*\/api\/.*\.spec\.ts/;
 
 /**
  * Playwright configuration for SauceDemo E-commerce Test Automation
@@ -33,7 +34,12 @@ export default defineConfig({
       testMatch: /.*\.setup\.ts/,
     },
     {
+      name: 'api',
+      testMatch: API_TEST_PATTERN,
+    },
+    {
       name: 'chromium',
+      testIgnore: API_TEST_PATTERN,
       use: {
         ...devices['Desktop Chrome'],
         storageState: AUTH_FILE,
@@ -42,6 +48,7 @@ export default defineConfig({
     },
     {
       name: 'firefox',
+      testIgnore: API_TEST_PATTERN,
       use: {
         ...devices['Desktop Firefox'],
         storageState: AUTH_FILE,
@@ -50,6 +57,7 @@ export default defineConfig({
     },
     {
       name: 'webkit',
+      testIgnore: API_TEST_PATTERN,
       use: {
         ...devices['Desktop Safari'],
         storageState: AUTH_FILE,
@@ -58,6 +66,7 @@ export default defineConfig({
     },
     {
       name: 'mobile-chrome',
+      testIgnore: API_TEST_PATTERN,
       use: {
         ...devices['Pixel 5'],
         storageState: AUTH_FILE,

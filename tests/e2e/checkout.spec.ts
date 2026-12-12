@@ -22,7 +22,7 @@ test.describe('Cart & End-to-End Checkout Tests - SauceDemo', () => {
       await cartPage.removeItem(PRODUCTS.BIKE_LIGHT);
       await expect(cartPage.cartItems).toHaveCount(1);
       await expect(cartPage.getCartItem(PRODUCTS.BACKPACK)).toBeVisible();
-      await expect(productsPage.shoppingCartBadge).toHaveText('1');
+      await expect(cartPage.header.shoppingCartBadge).toHaveText('1');
     },
   );
 
@@ -116,7 +116,7 @@ test.describe('Cart & End-to-End Checkout Tests - SauceDemo', () => {
         await expect(page).toHaveURL(/\/checkout-complete\.html/);
         await expect(checkoutPage.title).toHaveText('Checkout: Complete!');
         await expect(checkoutPage.completeHeader).toHaveText('Thank you for your order!');
-        await expect(productsPage.shoppingCartBadge).toBeHidden();
+        await expect(checkoutPage.header.shoppingCartBadge).toBeHidden();
       });
     },
   );

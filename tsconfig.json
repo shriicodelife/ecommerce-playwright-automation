@@ -9,6 +9,8 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["node"],
     "paths": {
+      "@api/*": ["./src/api/*"],
+      "@components/*": ["./src/components/*"],
       "@pages/*": ["./src/pages/*"],
       "@fixtures/*": ["./src/fixtures/*"],
       "@utils/*": ["./src/utils/*"]

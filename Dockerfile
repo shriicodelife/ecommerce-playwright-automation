@@ -16,4 +16,4 @@ COPY tests ./tests
 RUN npm run typecheck
 
 # Default test run (override in docker run / docker compose as needed)
-CMD ["npx", "playwright", "test", "--project=chromium", "--project=mobile-chrome"]
+CMD ["npx", "playwright", "test", "--project=api", "--project=chromium", "--project=mobile-chrome"]
