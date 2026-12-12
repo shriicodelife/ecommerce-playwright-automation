@@ -15,23 +15,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+      - name: Build Playwright Docker image
+        run: docker build -t ecommerce-playwright .
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Type-check TypeScript
-        run: npm run typecheck
-
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Run Playwright tests (Desktop & Mobile Chrome)
-        run: npx playwright test --project=chromium --project=mobile-chrome
+      - name: Run Playwright tests in Docker
+        env:
+          BASE_URL: ${{ vars.BASE_URL || 'https://www.saucedemo.com' }}
+          API_BASE_URL: ${{ vars.API_BASE_URL || 'https://jsonplaceholder.typicode.com' }}
+          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME || 'standard_user' }}
+          SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD || 'secret_sauce' }}
+        run: |
+          mkdir -p playwright-report test-results
+          docker run --rm --ipc=host --init \
+            -e CI=true \
+            -e BASE_URL \
+            -e API_BASE_URL \
+            -e SAUCE_USERNAME \
+            -e SAUCE_PASSWORD \
+            -v "${{ github.workspace }}/playwright-report:/app/playwright-report" \
+            -v "${{ github.workspace }}/test-results:/app/test-results" \
+            ecommerce-playwright
 
       - name: Upload Playwright HTML Report
         uses: actions/upload-artifact@v4
@@ -40,3 +43,11 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+
+      - name: Upload Failure Traces and Videos
+        uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 7
