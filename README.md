@@ -193,3 +193,6 @@ The workflow in [.github/workflows/playwright.yml](.github/workflows/playwright.
 | **Cart & Checkout** | `tests/e2e/checkout.spec.ts` | **TC13 (`@smoke`):** Cart display & item removal · **TC14:** Continue Shopping state persistence · **TC15 (3 cases):** Parameterized customer form validation · **TC16 (`@smoke`):** End-to-end checkout subtotal, tax, total & confirmation. |
 | **REST API** | `tests/api/posts.spec.ts` | **API01 (`@smoke`):** `GET /posts/1` (`200` + schema) · **API02:** `POST /posts` (`201`) · **API03:** `DELETE /posts/1` (`200`) · **API04:** `GET /posts/999999` (`404`). |
 | **Network & Runtime** | `tests/e2e/network.spec.ts` | **NET01:** Catalog resilience when `.jpg` assets are aborted via `page.route()` · **NET02:** 6 unique product images loaded with zero uncaught `pageerror` exceptions. |
+
+
+Jenkins webhook automation test
