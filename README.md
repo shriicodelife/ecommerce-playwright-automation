@@ -195,4 +195,4 @@ The workflow in [.github/workflows/playwright.yml](.github/workflows/playwright.
 | **Network & Runtime** | `tests/e2e/network.spec.ts` | **NET01:** Catalog resilience when `.jpg` assets are aborted via `page.route()` · **NET02:** 6 unique product images loaded with zero uncaught `pageerror` exceptions. |
 
 
-Jenkins webhook automation test
+Jenkins webhook automation testJenkins webhook automation test
