@@ -23,22 +23,64 @@ pipeline {
         stage('Run Playwright Tests') {
             steps {
                 sh '''
-                    docker run --rm \
+                    set +e
+
+                    CONTAINER_NAME="playwright-tests-${BUILD_NUMBER}"
+
+                    mkdir -p "$WORKSPACE/playwright-report"
+
+                    docker create \
+                      --name "$CONTAINER_NAME" \
                       --ipc=host \
                       --init \
                       -e CI=true \
                       ${IMAGE_NAME}:${BUILD_NUMBER}
+
+                    CREATE_EXIT_CODE=$?
+
+                    if [ "$CREATE_EXIT_CODE" -ne 0 ]; then
+                        exit "$CREATE_EXIT_CODE"
+                    fi
+
+                    docker start -a "$CONTAINER_NAME"
+                    TEST_EXIT_CODE=$?
+
+                    docker cp \
+                      "$CONTAINER_NAME:/app/playwright-report/." \
+                      "$WORKSPACE/playwright-report/"
+
+                    COPY_EXIT_CODE=$?
+
+                    docker rm "$CONTAINER_NAME"
+
+                    if [ "$TEST_EXIT_CODE" -ne 0 ]; then
+                        exit "$TEST_EXIT_CODE"
+                    fi
+
+                    exit "$COPY_EXIT_CODE"
                 '''
             }
         }
     }
 
     post {
+        always {
+            publishHTML(target: [
+                reportDir: 'playwright-report',
+                reportFiles: 'index.html',
+                reportName: 'Playwright HTML Report',
+                keepAll: true,
+                alwaysLinkToLastBuild: true,
+                allowMissing: true
+            ])
+        }
+
         success {
             echo 'All Playwright tests passed!'
         }
+
         failure {
-            echo 'Pipeline failed. Check the test logs.'
+            echo 'Pipeline failed. Check the test logs and HTML report.'
         }
     }
 }
