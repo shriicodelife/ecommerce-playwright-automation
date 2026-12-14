@@ -4,6 +4,7 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'playwright-automation'
+        APP_IMAGE_NAME = 'shopease-app'
     }
 
     stages {
@@ -61,6 +62,33 @@ pipeline {
                 '''
             }
         }
+
+        stage('Build Application Image') {
+            steps {
+                sh 'docker build -f Dockerfile.app -t ${APP_IMAGE_NAME}:${BUILD_NUMBER} .'
+            }
+        }
+
+        stage('Deploy Application') {
+            steps {
+                sh '''
+                    docker rm -f shopease-app || true
+
+                    docker run -d \
+                      --restart unless-stopped \
+                      --name shopease-app \
+                      -p 8081:80 \
+                      ${APP_IMAGE_NAME}:${BUILD_NUMBER}
+                '''
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh 'docker exec shopease-app wget -q -O - http://127.0.0.1/'
+                echo 'ShopEase application deployed and verified!'
+            }
+        }
     }
 
     post {
@@ -76,7 +104,7 @@ pipeline {
         }
 
         success {
-            echo 'All Playwright tests passed!'
+            echo 'CI/CD pipeline completed successfully!'
         }
 
         failure {
